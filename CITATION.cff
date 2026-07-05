@@ -1,0 +1,49 @@
+cff-version: 1.2.0
+message: "If you use this project, please cite it and the works it builds on (below)."
+title: "kokoro-hebrew: Hebrew fine-tuning of Kokoro-82M"
+authors:
+  - family-names: Schneider
+    given-names: Avri
+license: MIT
+repository-code: "https://github.com/avri-schneider/kokoro-hebrew"
+year: 2026
+references:
+  - type: software
+    title: "phonikud: Hebrew grapheme-to-phoneme"
+    notes: "Used for all Hebrew G2P. Licensed CC BY 4.0 — attribution required."
+    license: CC-BY-4.0
+    repository-code: "https://github.com/thewh1teagle/phonikud"
+    authors:
+      - family-names: Kolani
+        given-names: Yakov
+      - family-names: Melichov
+        given-names: Maxim
+      - family-names: Calev
+        given-names: Cobi
+      - family-names: Alper
+        given-names: Morris
+  - type: software
+    title: "Kokoro-82M"
+    notes: "Base TTS model fine-tuned from. Apache-2.0."
+    license: Apache-2.0
+    url: "https://huggingface.co/hexgrad/Kokoro-82M"
+    authors:
+      - name: hexgrad
+  - type: software
+    title: "StyleTTS2"
+    license: MIT
+    repository-code: "https://github.com/yl4579/StyleTTS2"
+    authors:
+      - family-names: Li
+        given-names: "Yinghao Aaron"
+  - type: article
+    title: "SASPEECH: A Hebrew Single Speaker Dataset for Text-to-Speech and Voice Conversion"
+    notes: "Training dataset (non-commercial, IPBC). Interspeech 2023."
+    year: 2023
+    authors:
+      - family-names: Sharoni
+        given-names: Orian
+      - family-names: Shenberg
+        given-names: Roee
+      - family-names: Cooper
+        given-names: Erica

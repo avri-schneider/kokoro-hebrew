@@ -1,0 +1,139 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Kokoro-82M Hebrew — STAGE 1 on the AUTOMATIC set (~26h breadth)
+# ─────────────────────────────────────────────────────────────────────────────
+# Trains stage 1 (acoustic + alignment) on the noisier ~26h automatic set for
+# coverage, then stage 2 is fine-tuned on the CLEAN 4h gold set (use the gold
+# config config_hebrew_ft.yml for stage 2, after seeding its log_dir with the
+# first_stage.pth produced here).
+#
+# Same speaker throughout (Shaul). Diverges from config_hebrew_ft.yml only in:
+# data paths (dataset_auto/training_auto), log_dir, and epoch counts — 26h needs
+# far fewer passes than the 4h set did.
+# ─────────────────────────────────────────────────────────────────────────────
+
+batch_size: 2                 # VRAM bound (unchanged by dataset size)
+max_len: 160                  # meldataset random-crops to this; ~2s of mel
+epochs_1st: 4                 # 26h × 4 ≈ same exposure as 4h × 20, more diverse
+epochs_2nd: 1                 # not used here (stage 2 runs on gold); kept valid
+epochs: 4
+save_freq: 1                  # also save a full checkpoint every epoch
+save_iter_freq: 500           # + rolling latest.pth every 500 steps (~5k steps/epoch
+                              #   on 26h → ≤500-step crash loss instead of a whole epoch;
+                              #   train_first.py auto-resumes from latest.pth on relaunch)
+log_interval: 10
+pretrained_model: "/home/avris/kokoro-82-heb-run/training/kokoro_base.pth"
+first_stage_path: "first_stage.pth"
+load_only_params: true
+second_stage_load_pretrained: false
+
+# ── Logging — SEPARATE dir so it doesn't clobber the gold run ────────────────
+log_dir: "/home/avris/kokoro-82-heb-run/logs/kokoro-hebrew-stage1-auto"
+
+# ── Data — the automatic set (prepared with --out-tag _auto) ─────────────────
+data_params:
+  train_data: "/home/avris/kokoro-82-heb-run/training_auto/train_list.txt"
+  val_data:   "/home/avris/kokoro-82-heb-run/training_auto/val_list.txt"
+  root_path:  "/home/avris/kokoro-82-heb-run/dataset_auto/audio"
+  OOD_data:   "/home/avris/kokoro-82-heb-run/training_auto/OOD_texts.txt"
+  min_length: 20
+  num_workers: 0                   # WSL2: forked workers after CUDA init crash
+
+# ── Preprocessing (must match Kokoro) ────────────────────────────────────────
+preprocess_params:
+  sr: 24000
+  spect_params:
+    n_fft: 2048
+    win_length: 1200
+    hop_length: 300
+    n_mels: 80
+    fmin: 0
+    fmax: 8000
+
+# ── Model Architecture — must match Kokoro-82M exactly to load weights ───────
+model_params:
+  dim_in: 64
+  n_token: 178
+  hidden_dim: 512
+  style_dim: 128
+  max_dur: 50
+  multispeaker: false
+  n_mels: 80
+  dropout: 0.2
+  n_layer: 3
+  text_encoder_kernel_size: 5
+
+  decoder:
+    type: istftnet
+    upsample_rates: [10, 6]
+    upsample_kernel_sizes: [20, 12]
+    upsample_initial_channel: 512
+    resblock_kernel_sizes: [3, 7, 11]
+    resblock_dilation_sizes: [[1, 3, 5], [1, 3, 5], [1, 3, 5]]
+    gen_istft_n_fft: 20
+    gen_istft_hop_size: 5
+
+  diffusion:
+    embedding_mask_proba: 0.1
+    transformer:
+      num_layers: 3
+      num_heads: 8
+      head_features: 64
+      multiplier: 2
+    dist:
+      sigma_data: 0.2
+      estimate_sigma_data: true
+      mean: -3.0
+      std: 1.0
+
+  plbert:
+    hidden_size: 768
+    num_attention_heads: 12
+    intermediate_size: 2048
+    max_position_embeddings: 512
+    num_hidden_layers: 12
+    dropout: 0.1
+
+  slm:
+    model: "microsoft/wavlm-base-plus"
+    sr: 16000
+    hidden: 768
+    nlayers: 13
+    initial_channel: 64
+
+# ── Loss Weights ─────────────────────────────────────────────────────────────
+loss_params:
+  lambda_gen: 1.0
+  lambda_mel: 5.0
+  lambda_dur: 1.0
+  lambda_ce: 20.0
+  lambda_F0: 1.0
+  lambda_norm: 1.0
+  lambda_s2s: 1.0
+  lambda_mono: 1.0
+  lambda_slm: 1.0
+  lambda_diff: 0.0
+  lambda_sty: 0.0
+  TMA_epoch: 0          # learn alignment from epoch 0 (fine-tuning)
+  diff_epoch: 999       # diffusion disabled (Kokoro has none)
+  joint_epoch: 999      # stage-1 only run: never reach SLM adversarial
+
+# ── Optimizer ────────────────────────────────────────────────────────────────
+optimizer_params:
+  lr: 0.0001
+  bert_lr: 0.00001
+  ft_lr: 0.0001
+
+# ── Pretrained utility models (relative to recipe/StyleTTS2/) ────────────────
+F0_path: "Utils/JDC/bst.t7"
+ASR_config: "Utils/ASR/config.yml"
+ASR_path: "Utils/ASR/epoch_00080.pth"
+PLBERT_dir: "Utils/PLBERT/"
+
+slmadv_params:
+  min_len: 100
+  max_len: 500
+  batch_percentage: 0.5
+  iter: 10
+  thresh: 5
+  scale: 0.01
+  sig: 1.5

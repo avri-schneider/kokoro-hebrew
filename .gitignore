@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.python-version
+
+# Model weights & audio — NOT committed (download from Hugging Face; see README)
+*.pth
+*.pt
+*.safetensors
+*.onnx
+*.wav
+*.mp3
+*.flac
+
+# Datasets — NOT committed (download from OpenSLR; see DATASET.md)
+saspeech*/
+dataset*/
+training_data/
+wavs/
+data/
+
+# Training run artifacts
+logs/
+*.log
+checkpoints/
+test_output/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

@@ -1,0 +1,58 @@
+kokoro-hebrew
+Copyright (c) 2026 Avri Schneider
+
+This product includes software and depends on components developed by third
+parties. The original code in this repository is licensed under the MIT License
+(see LICENSE). The items below are NOT covered by that MIT grant and retain
+their own licenses and attribution requirements.
+
+================================================================================
+Bundled third-party code (redistributed in this repository)
+================================================================================
+
+inference/kokoro/ — Kokoro TTS inference library
+    Upstream: https://github.com/hexgrad/kokoro  (author: hexgrad)
+    Fork used: https://github.com/semidark/kokoro
+    License:  Apache License 2.0 (see inference/kokoro/LICENSE)
+    Note:     Redistributed unmodified under Apache-2.0. This project trained
+              its weights against this specific fork; upstream pip `kokoro`
+              (0.9.x) is not weight-compatible.
+
+================================================================================
+Runtime dependency requiring attribution
+================================================================================
+
+phonikud — Hebrew grapheme-to-phoneme (G2P)
+    Source:  https://github.com/thewh1teagle/phonikud
+    Authors: Yakov Kolani, Maxim Melichov, Cobi Calev, Morris Alper
+    License: Creative Commons Attribution 4.0 International (CC BY 4.0)
+
+    This project uses phonikud for all Hebrew G2P, at both training and
+    inference time. Per CC BY 4.0, attribution is given here and in the
+    README, and the work is cited in CITATION.cff. If you redistribute or
+    build on this project you must likewise attribute phonikud.
+
+================================================================================
+Model and data provenance (not distributed here — referenced only)
+================================================================================
+
+Kokoro-82M — base model that the Hebrew weights are fine-tuned from
+    Source:  https://huggingface.co/hexgrad/Kokoro-82M
+    License: Apache License 2.0
+
+StyleTTS2 — training architecture (used via the kikiri-tts recipe)
+    Source:  https://github.com/yl4579/StyleTTS2  (author: Yinghao Aaron Li)
+    License: MIT License
+
+kikiri-tts — fine-tuning recipe this project builds on (referenced, not bundled)
+    Source:  https://github.com/semidark/kikiri-tts  (author: semidark)
+    License: Apache License 2.0
+
+SASPEECH / Robo-Shaul — training dataset (NOT distributed here)
+    Source:  https://openslr.org/134/  (speaker: Shaul Amsterdamski)
+    Rights:  Copyright Israeli Public Broadcasting Corporation (IPBC).
+    Terms:   NON-COMMERCIAL use only. See DATASET.md. The published fine-tuned
+             model weights are a derivative of this dataset and inherit these
+             non-commercial terms, even though the code here is MIT-licensed.
+
+See THIRD_PARTY_LICENSES.md for the complete dependency inventory.
