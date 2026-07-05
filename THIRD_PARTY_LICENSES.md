@@ -12,13 +12,17 @@ under MIT is compatible with every component's license.
 | ✅ MIT-compatible, permissive | Kokoro (Apache-2.0), StyleTTS2 (MIT), kikiri-tts recipe (Apache-2.0), misaki (Apache-2.0), torch (BSD-3), transformers (Apache-2.0), numpy (BSD-3), soundfile (BSD-3), speechbrain (Apache-2.0), faster-whisper (MIT), loguru (MIT), onnxruntime (MIT), huggingface_hub (Apache-2.0) |
 | ✅ Permissive **with attribution** (given) | **phonikud (CC BY 4.0)** — attributed in `NOTICE`, `README.md`, `CITATION.cff` |
 | ⚠️ No declared license — optional dependency | **phonikud-onnx** — only needed for niqqud restoration of the SASPEECH *automatic* subset; confirm terms with the author before relying on it |
+| 🔶 GPL-3.0 — **runtime only, NOT bundled** | **espeak-ng**, **phonemizer** — pulled transitively by the bundled Kokoro/`misaki` espeak G2P. The Hebrew path uses **phonikud**, so espeak is only the non-Hebrew / out-of-dictionary fallback. Installed by the user into their own environment; **not redistributed in this repo**, so no copyleft obligation flows to this repository's MIT-licensed code (arm's-length aggregation, like calling `ffmpeg`) |
 | ⛔ Non-commercial — **not distributed here** | **SASPEECH / Robo-Shaul dataset (IPBC)** — see `DATASET.md`. The fine-tuned **model weights** are a derivative and inherit these non-commercial terms |
 
-**Bottom line:** the *code* in this repository is cleanly MIT. The only
-non-open element is the **training dataset**, which is not included here — this
-repo points you to download it and states its terms. The **model weights**
-(hosted separately on Hugging Face, gated) carry the dataset's non-commercial
-terms.
+**Bottom line:** the *code* in this repository is cleanly MIT. Its runtime pulls
+in two GPL-3.0 tools (**espeak-ng**, **phonemizer**) as an espeak fallback for
+`misaki`, but they are installed into the user's own environment and **not
+redistributed here**, so they impose no obligation on this repo's MIT
+distribution (arm's-length aggregation). The only *non-open* element shipped or
+referenced is the **training dataset**, which is not included here — this repo
+points you to download it and states its terms. The **model weights** (hosted
+separately on Hugging Face, gated) carry the dataset's non-commercial terms.
 
 ---
 
@@ -48,6 +52,9 @@ terms.
 | **phonikud** | Hebrew G2P (train + inference) | **CC BY 4.0** — attribution required |
 | phonikud-onnx | niqqud restoration (optional, auto-subset only) | none declared |
 | misaki | phoneme tooling (pulled via kokoro) | Apache-2.0 |
+| **espeak-ng** | phoneme backend for `misaki`'s espeak G2P (non-Hebrew / OOD fallback only) | **GPL-3.0** — runtime, **not bundled** |
+| **phonemizer** | espeak wrapper `misaki` may load for that fallback | **GPL-3.0** — runtime, **not bundled** |
+| espeakng-loader | ships the espeak-ng shared lib into the training env (`setup_wsl.sh`) | loader MIT; the **espeak-ng** binary it fetches is **GPL-3.0** |
 | torch | tensor / model runtime | BSD-3-Clause |
 | transformers | ALBERT / PL-BERT backbone | Apache-2.0 |
 | numpy | arrays | BSD-3-Clause |
